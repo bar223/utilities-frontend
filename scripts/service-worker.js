@@ -6,7 +6,8 @@ const index = new URL('index.html', root).href
 const assets = new Set(files.map(path => new URL(path, root).href))
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll([...assets])))
+  const requests = [...assets].map(url => new Request(url, { cache: 'reload', mode: 'same-origin' }))
+  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(requests)))
 })
 
 self.addEventListener('activate', event => {
@@ -21,6 +22,8 @@ self.addEventListener('fetch', event => {
   if (request.mode === 'navigate') {
     event.respondWith(caches.open(cacheName).then(async cache => (await cache.match(index)) ?? fetch(request)))
   } else if (assets.has(request.url)) {
-    event.respondWith(caches.open(cacheName).then(async cache => (await cache.match(request)) ?? fetch(request)))
+    event.respondWith(caches.open(cacheName).then(async cache =>
+      (await cache.match(request.url, { ignoreVary: true })) ?? fetch(request),
+    ))
   }
 })
