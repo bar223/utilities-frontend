@@ -8,6 +8,9 @@ export interface Utility {
   consumptionNorm: number
   measurementUnit: string
   likesCount: number
+  isMine?: number
+  liked?: number
+  attributes?: { id: number; value: string; attribute: { name: string } }[]
 }
 
 export function selectUtilities(utilities: readonly Utility[], maxTariff: number | null): Utility[] {

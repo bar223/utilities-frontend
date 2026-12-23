@@ -8,7 +8,9 @@ node_modules/
 
 # Сборка
 dist/
+dist-pages/
 build/
+.lan-tls/
 
 # Данные MinIO и прочие тома контейнеров
 volumes/

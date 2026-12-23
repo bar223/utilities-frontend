@@ -6,12 +6,13 @@ function Icon({ kind }: { kind: 'feed' | 'add' | 'tile' | 'login' }) {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[kind]} /></svg>
 }
 
-export function TabBar() {
+export function TabBar({ signedIn }: { signedIn: boolean }) {
   const { pathname } = useLocation()
   return <Nav as="nav" className="tab-bar" aria-label="Главное меню">
     <Nav.Link as={Link} to="/utilities/feed" active={pathname.startsWith('/utilities/feed')} aria-current={pathname.startsWith('/utilities/feed') ? 'page' : undefined}><Icon kind="feed" />Лента</Nav.Link>
-    <Nav.Link as="button" type="button" disabled title="Добавление будет доступно в ЛР-6"><Icon kind="add" />Добавление</Nav.Link>
+    <Nav.Link as={Link} to="/utilities/add" active={pathname === '/utilities/add'}
+      aria-current={pathname === '/utilities/add' ? 'page' : undefined}><Icon kind="add" />Добавление</Nav.Link>
     <Nav.Link as={Link} to="/utilities" active={pathname === '/utilities'} aria-current={pathname === '/utilities' ? 'page' : undefined}><Icon kind="tile" />Плитка</Nav.Link>
-    <Nav.Link as="button" type="button" disabled title="Вход будет доступен в ЛР-6"><Icon kind="login" />Вход</Nav.Link>
+    <Nav.Link as={Link} to="/login" active={pathname === '/login'}><Icon kind="login" />{signedIn ? 'Выход' : 'Вход'}</Nav.Link>
   </Nav>
 }

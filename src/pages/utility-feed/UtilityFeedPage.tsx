@@ -1,30 +1,45 @@
 import { useEffect } from 'react'
-import { Alert, Button } from 'react-bootstrap'
-import { useNavigate, useParams, Link } from 'react-router-dom'
-import { formatNumber, nextUtilityId, type Utility } from '../../entities/utility/model'
+import { Alert } from 'react-bootstrap'
+import { Link } from 'react-router-dom'
+import { formatNumber, type Utility } from '../../entities/utility/model'
 import { UtilityVideo } from '../../shared/ui/UtilityMedia'
 
-export function UtilityFeedPage({ utilities }: { utilities: Utility[] }) {
-  const { id } = useParams<{ id: string }>()
-  const navigate = useNavigate()
-  const utility = id ? utilities.find((item) => item.id === Number(id)) : utilities[0]
+interface Props {
+  utility: Utility | null
+  onLike?: (id: number, value: 0 | 1) => void
+}
+
+export function UtilityFeedPage({ utility, onLike }: Props) {
   useEffect(() => { document.title = utility ? `${utility.name} — Лента` : 'Лента коммунальных услуг' }, [utility])
   if (!utility) return <main className="feed-empty"><Alert variant="light">
-    {utilities.length ? 'Услуга не найдена в текущем списке.' : 'По выбранному тарифу услуг нет.'}
+    Услуга не найдена.
     <Link to="/utilities" className="d-block mt-3">Вернуться к плитке</Link>
   </Alert></main>
-  function next() {
-    const nextId = nextUtilityId(utilities, utility!.id)
-    if (nextId !== undefined) navigate(`/utilities/feed/${nextId}`)
-  }
+
   return <main className="feed-page">
     <div className="feed-media">
       <UtilityVideo source={utility.videoUrl} poster={utility.imageUrl} name={utility.name} />
-      <div className="feed-side-actions"><span className="feed-likes" aria-label={`Лайков: ${utility.likesCount}`}>♥<small>{utility.likesCount}</small></span>
-        <Button className="feed-next" onClick={next} aria-label="Следующая услуга">↓</Button></div>
+      <div className="feed-side-actions">
+        {onLike ? <button type="button" className="feed-action feed-likes" aria-pressed={utility.liked === 1}
+          aria-label={utility.liked ? 'Снять лайк' : 'Поставить лайк'}
+          onClick={() => onLike(utility.id, utility.liked ? 0 : 1)}>
+          <span className="feed-heart" aria-hidden="true">♥</span><small>{utility.likesCount}</small>
+        </button>
+          : <span className="feed-action feed-likes" aria-label={`Лайков: ${utility.likesCount}`}>
+            <span className="feed-heart" aria-hidden="true">♥</span><small>{utility.likesCount}</small>
+          </span>}
+        <Link className="feed-action feed-next" to={`/utilities/feed/${utility.id}?next=true`} aria-label="Следующая услуга">↓</Link>
+      </div>
       <p className="feed-tariff">{formatNumber(utility.tariffRate)} руб/{utility.measurementUnit}</p>
     </div>
-    <div className="feed-info"><h1>{utility.name}</h1><p>{utility.description}</p>
-      <p className="consumption-norm">Норматив потребления: {formatNumber(utility.consumptionNorm)} {utility.measurementUnit}</p></div>
+    <div className="feed-info">
+      <h1>{utility.name}</h1>
+      <p>{utility.description}</p>
+      <p className="consumption-norm">Норматив потребления: {formatNumber(utility.consumptionNorm)} {utility.measurementUnit}</p>
+      {!!utility.attributes?.length && <section>
+        <h2>Характеристики</h2>
+        <dl>{utility.attributes.map(item => <div key={item.id}><dt>{item.attribute.name}</dt><dd>{item.value}</dd></div>)}</dl>
+      </section>}
+    </div>
   </main>
 }
