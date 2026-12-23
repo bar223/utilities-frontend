@@ -34,7 +34,7 @@ npm run serve:lan
 Проверка с ноутбука через сертификат:
 
 ```powershell
-curl.exe --noproxy '*' --cacert .lan-tls/ca.crt https://localhost:3443/api/utilities
+curl.exe --noproxy '*' --ssl-no-revoke --cacert .lan-tls/ca.crt https://localhost:3443/api/utilities
 ```
 
 Телефон и ноутбук должны находиться в одной сети Wi-Fi без изоляции клиентов. Если ноутбук открывает сайт, а телефон не подключается, проверить, допускает ли брандмауэр входящее соединение TCP 3443 из этой Wi-Fi сети.
@@ -47,3 +47,4 @@ curl.exe --noproxy '*' --cacert .lan-tls/ca.crt https://localhost:3443/api/utili
 - `vite.config.ts`, `scripts/create-lan-cert.mjs`, `scripts/serve-lan.mjs` — разделение сборок, HTTPS и два маршрута прокси.
 - `src/app/styles.css` — сетка плитки с колонками от 300 px, перестроение карточек в 640 и 960 px, адаптивность ленты и добавления.
 - `src/app/store.ts` и `src/features/tariff-filter/TariffFilter.tsx` — сохранение применённого фильтра в Redux при переходе к услуге и обратно.
+- [Проект StarUML](utilities-lab7.mdj) — схема «Развёртывание — ЛР7» и схемы из предыдущей версии проекта.
